@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:url("cuking.jpeg");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+
+    font-family:"Poppins",sans-serif;
+    overflow:hidden;
+}
+
+/* blur bg */
+body::before{
+    content:"";
+    position:absolute;
+    width:300px;
+    height:300px;
+    background:rgba(255,255,255,0.4);
+    border-radius:50%;
+    filter:blur(100px);
+    top:-100px;
+    left:-100px;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:250px;
+    height:250px;
+    background:rgba(255,255,255,0.25);
+    border-radius:50%;
+    filter:blur(90px);
+    bottom:-80px;
+    right:-80px;
+}
+
+.calculator{
+    width:270px;
+
+    background:rgba(255,255,255,0.2);
+
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,0.4);
+
+    border-radius:30px;
+
+    padding:18px;
+
+    box-shadow:
+    0 8px 25px rgba(255,105,180,0.15);
+
+    position:relative;
+    z-index:10;
+}
+
+.display{
+    width:100%;
+    height:70px;
+
+    border:none;
+    outline:none;
+
+    border-radius:20px;
+
+    background:white;
+
+    padding:15px;
+
+    text-align:right;
+
+    font-size:30px;
+    font-weight:500;
+
+    color:#ff4f93;
+
+    margin-bottom:15px;
+}
+
+/* buttons */
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    height:58px;
+
+    border:none;
+
+    border-radius:18px;
+
+    font-size:20px;
+    font-weight:500;
+
+    cursor:pointer;
+
+    transition:0.2s;
+
+    background:white;
+
+    color:#ff4f93;
+
+    box-shadow:
+    0 4px 10px rgba(255,105,180,0.12);
+}
+
+button:hover{
+    transform:translateY(-2px);
+}
+
+button:active{
+    transform:scale(0.92);
+}
+
+.operator{
+    background:#ff93bd;
+    color:white;
+}
+
+.equal{
+    grid-column:span 2;
+
+    background:linear-gradient(135deg,#ff5da2,#ff3c8a);
+
+    color:white;
+
+    font-size:24px;
+}
+
+.clear{
+    grid-column:span 2;
+}
+
+/* history */
+
+.history{
+    margin-top:15px;
+
+    max-height:100px;
+
+    overflow-y:auto;
+
+    padding-right:5px;
+}
+
+.history h3{
+    font-size:13px;
+    color:#ff5d9d;
+    margin-bottom:8px;
+}
+
+.history-item{
+    background:rgba(255,255,255,0.5);
+
+    padding:8px 10px;
+
+    border-radius:12px;
+
+    margin-bottom:7px;
+
+    font-size:13px;
+
+    color:#ff4f93;
+}
+
+.history::-webkit-scrollbar{
+    width:4px;
+}
+
+.history::-webkit-scrollbar-thumb{
+    background:#ff8db9;
+    border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <input type="text" id="display" class="display" disabled>
+
+    <div class="buttons">
+
+        <button class="clear" onclick="playSound(); clearDisplay()">C</button>
+
+        <button class="operator" onclick="playSound(); deleteLast()">⌫</button>
+
+        <button class="operator" onclick="playSound(); appendValue('/')">÷</button>
+
+        <button onclick="playSound(); appendValue('7')">7</button>
+        <button onclick="playSound(); appendValue('8')">8</button>
+        <button onclick="playSound(); appendValue('9')">9</button>
+
+        <button class="operator" onclick="playSound(); appendValue('*')">×</button>
+
+        <button onclick="playSound(); appendValue('4')">4</button>
+        <button onclick="playSound(); appendValue('5')">5</button>
+        <button onclick="playSound(); appendValue('6')">6</button>
+
+        <button class="operator" onclick="playSound(); appendValue('-')">−</button>
+
+        <button onclick="playSound(); appendValue('1')">1</button>
+        <button onclick="playSound(); appendValue('2')">2</button>
+        <button onclick="playSound(); appendValue('3')">3</button>
+
+        <button class="operator" onclick="playSound(); appendValue('+')">+</button>
+
+        <button onclick="playSound(); appendValue('0')">0</button>
+
+        <button onclick="playSound(); appendValue('.')">.</button>
+
+        <button class="equal" onclick="playSound(); calculate()">=</button>
+
+    </div>
+
+    <div class="history">
+        <h3>History</h3>
+
+        <div id="history-list"></div>
+    </div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="button.mp3"></audio>
+
+<script>
+
+const display = document.getElementById("display");
+const historyList = document.getElementById("history-list");
+
+/* SOUND */
+
+function playSound(){
+
+    let sound = document.getElementById("clickSound");
+
+    sound.currentTime = 0;
+
+    sound.play();
+
+}
+
+function appendValue(value){
+    display.value += value;
+}
+
+function clearDisplay(){
+    display.value = "";
+}
+
+function deleteLast(){
+    display.value = display.value.slice(0,-1);
+}
+
+function calculate(){
+
+    try{
+
+        let expression = display.value;
+
+        let result = eval(expression);
+
+        const item = document.createElement("div");
+
+        item.classList.add("history-item");
+
+        item.innerText = expression + " = " + result;
+
+        historyList.prepend(item);
+
+        display.value = result;
+
+    }
+
+    catch{
+
+        display.value = "error";
+
+    }
+
+}
+
+/* keyboard */
+
+document.addEventListener("keydown",(e)=>{
+
+    playSound();
+
+    const key = e.key;
+
+    if(
+        !isNaN(key) ||
+        key === "+" ||
+        key === "-" ||
+        key === "*" ||
+        key === "/" ||
+        key === "."
+    ){
+        appendValue(key);
+    }
+
+    else if(key === "Enter"){
+        calculate();
+    }
+
+    else if(key === "Backspace"){
+        deleteLast();
+    }
+
+    else if(key.toLowerCase() === "c"){
+        clearDisplay();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
